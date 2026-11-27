@@ -105,6 +105,8 @@ def _fmt_source(pricing_source, contract_price_source):
         return "Model Estimate"
     if pricing_source == "polygon":
         return f"Polygon {'Live ' + str(contract_price_source).upper() if contract_price_source else 'Contract Match'}"
+    if pricing_source == "alpaca-indicative":
+        return "Alpaca Indicative — delayed trades / modified quotes"
     if str(pricing_source).startswith("alpaca"):
         label = str(pricing_source).replace("-", " ").title()
         return f"{label} {str(contract_price_source).upper()}" if contract_price_source else label

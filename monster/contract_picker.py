@@ -54,6 +54,8 @@ def render_contract_picker(config, public_base_url=None, params=None):
         picker, error_text = _contract_picker_payload(config, symbol, trade_style, contract_side, confidence)
 
     base_label = _route_label(public_base_url)
+    options_feed = str((config.get("alpaca") or {}).get("options_feed") or "indicative").lower()
+    feed_label = "Alpaca Indicative — delayed trades / modified quotes" if options_feed == "indicative" else f"Alpaca {options_feed.upper()}"
     return f"""
     <!doctype html>
     <html>
@@ -483,7 +485,7 @@ def render_contract_picker(config, public_base_url=None, params=None):
               </div>
               <div class="summary-card">
                 <span class="label">Source</span>
-                <div class="value small">Alpaca OPRA</div>
+                <div class="value small">{escape(feed_label)}</div>
               </div>
             </div>
           </section>
