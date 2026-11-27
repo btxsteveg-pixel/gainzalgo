@@ -271,24 +271,31 @@ def fetch_option_contracts(
 
 
 def fetch_option_snapshots(config, option_symbols):
-    if not option_symbols:
-        return {}
-
-    params = {
-        "symbols": ",".join(option_symbols[:100]),
-        "feed": config["alpaca"]["options_feed"],
-    }
-    payload = _alpaca_get_json(config, "/v1beta1/options/snapshots", params=params, api="data")
-    if not payload:
-        return {}
-
-    if isinstance(payload, dict):
-        snapshots = payload.get("snapshots")
-        if isinstance(snapshots, dict):
-            return snapshots
-        if all(isinstance(value, dict) for value in payload.values()):
-            return payload
-    return {}
+    # Fetch every candidate, not just the first 100 (often deep ITM strikes).
+    symbols = list(dict.fromkeys(symbol for symbol in option_symbols if symbol))
+    snapshots = {}
+    for offset in range(0, len(symbols), 100):
+        params = {
+            "symbols": ",".join(symbols[offset:offset + 100]),
+            "feed": config["alpaca"]["options_feed"],
+            "limit": 100,
+        }
+        seen_tokens = set()
+        while True:
+            payload = _alpaca_get_json(config, "/v1beta1/options/snapshots", params=params, api="data")
+            if not isinstance(payload, dict):
+                break
+            page = payload.get("snapshots")
+            if isinstance(page, dict):
+                snapshots.update(page)
+            elif all(isinstance(value, dict) for value in payload.values()):
+                snapshots.update(payload)
+            token = payload.get("next_page_token")
+            if not token or token in seen_tokens:
+                break
+            seen_tokens.add(token)
+            params["page_token"] = token
+    return snapshots
 
 
 def fetch_stock_snapshots(config, symbols):
@@ -797,6 +804,7 @@ def _apply_contract_premium_cap(config, contracts, snapshots):
 
 
 def _extract_contract_liquidity(snapshot, contract, provider):
+    snapshot = snapshot or {}
     contract_price, contract_price_source = _extract_contract_price(snapshot, provider)
     if provider == "alpaca":
         quote = snapshot.get("latestQuote") or snapshot.get("latest_quote") or {}
