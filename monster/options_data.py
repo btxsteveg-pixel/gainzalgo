@@ -393,7 +393,7 @@ def _pick_contract(
         delta_min_l = style.get("delta_min", 0.25)
         delta_max_l = style.get("delta_max", 0.45)
         has_greeks = any(
-            (snapshots.get(c.get("symbol")) or {}).get("greeks", {}).get("delta") is not None
+            ((snapshots.get(c.get("symbol")) or {}).get("greeks") or {}).get("delta") is not None
             for c in contracts
         )
         if has_greeks:
@@ -563,7 +563,7 @@ def _pick_polygon_contract(contracts, underlying_price, target_expiry, contract_
         delta_min_l = style.get("delta_min", 0.25)
         delta_max_l = style.get("delta_max", 0.45)
         has_greeks = any(
-            (snapshots.get(c.get("symbol")) or {}).get("greeks", {}).get("delta") is not None
+            ((snapshots.get(c.get("symbol")) or {}).get("greeks") or {}).get("delta") is not None
             for c in contracts
         )
         if has_greeks:
@@ -820,7 +820,7 @@ def _extract_contract_liquidity(snapshot, contract, provider):
         else snapshot.get("volume")
     )
     open_interest = _safe_int(contract.get("open_interest") or snapshot.get("open_interest"))
-    delta = _safe_float((snapshot or {}).get("greeks", {}).get("delta"))
+    delta = _safe_float(((snapshot or {}).get("greeks") or {}).get("delta"))
     liquidity_score = None
     if spread_pct is not None:
         liquidity_score = round(

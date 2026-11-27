@@ -690,7 +690,7 @@ def _rank_lotto_candidates(config, contracts, snapshots, underlying_price, targe
         filtered = liquid
 
     has_greeks = any(
-        (snapshots.get(contract.get("symbol")) or {}).get("greeks", {}).get("delta") is not None
+        ((snapshots.get(contract.get("symbol")) or {}).get("greeks") or {}).get("delta") is not None
         for contract in filtered
     )
     if has_greeks:
